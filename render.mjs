@@ -1,11 +1,11 @@
 import { cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { issue, lineup, retired } from './lineup.mjs';
+import { DAILY_COUNT, issue, lineup, retired } from './lineup.mjs';
 
 const out = '_output';
 const budget = 950_000_000; // Leave room for the Pages artifact and file headers.
-const featured = ["dusk","sapphire","fox","rouge","nocturne","peony","onyx","whale","heart","muse","violin","ribbon","lantern","branch","azure","swan","pearl","pochacco","iris","morning","haiqin","purin","yun","cinnamoroll","ink","shin","fengling","kuromi","crane","blade","sanrio","vinyl","gold","frost","spirit1","spirit2","cartoon1"];
+const featured = ["eclipse","apex","pool","abyss","couture","noir","bloom","lily","shadow","zip","garnet","velvet","mirror","hourglass","inkfish","frame","censer","runway","encore","moth","orbit","cameo","mare","wisteria","glasswing","latte","mask","silkroad","balcony","hush","compass","plum","snowveil","cloud","lace","cameofox","dusk","sapphire","fox","rouge","nocturne","peony","onyx","whale","heart","muse","violin","ribbon","lantern","branch","azure","swan","pearl","pochacco","iris","morning","haiqin","purin","yun","cinnamoroll","ink","shin","fengling","kuromi","crane","blade","sanrio","vinyl","gold","frost","spirit1","spirit2","cartoon1"];
 const devices = {
   phone: { width: 2200, height: 4780, thumb: 400 },
   desktop: { width: 3840, height: 2160, thumb: 720 }
@@ -59,7 +59,7 @@ const anchor = Date.parse(issue());
 for (let i = -1; i <= 45; i++) {
   const date = issue(anchor + i * dayMs + 3600000);
   daily[date] = lineup(items, date).group.map(e => e.id);
-  if (daily[date].length !== 12 || new Set(daily[date]).size !== 12)
+  if (daily[date].length !== DAILY_COUNT || new Set(daily[date]).size !== DAILY_COUNT)
     throw Error('Incomplete daily selection for ' + date);
 }
 const queue = new Set([...featured, ...daily[issue()], ...items.slice(0,80).map(e => e.id)]);
