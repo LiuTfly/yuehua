@@ -5,7 +5,7 @@ import { issue, lineup, retired } from './lineup.mjs';
 
 const out = '_output';
 const budget = 950_000_000; // Leave room for the Pages artifact and file headers.
-const featured = ["haiqin","purin","yun","cinnamoroll","ink","shin","fengling","kuromi","crane","blade","sanrio","vinyl","pearl","pochacco","iris","morning"];
+const featured = ["dusk","sapphire","fox","rouge","nocturne","peony","onyx","whale","heart","muse","violin","ribbon","lantern","branch","azure","swan","pearl","pochacco","iris","morning","haiqin","purin","yun","cinnamoroll","ink","shin","fengling","kuromi","crane","blade","sanrio","vinyl","gold","frost","spirit1","spirit2","cartoon1"];
 const devices = {
   phone: { width: 2200, height: 4780, thumb: 400 },
   desktop: { width: 3840, height: 2160, thumb: 720 }
@@ -98,4 +98,3 @@ await writeFile(join(out, 'daily.json'), JSON.stringify(daily) + '\n');
 const total = await diskBytes(out);
 if (total >= budget) throw Error('Pages output exceeds configured storage limit');
 console.log('Gallery:', items.length, 'source pairs,', direct.length, 'download pairs. Total:', total, 'bytes (' + (total / 1e6).toFixed(2) + ' MB).');
-
