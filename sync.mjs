@@ -1,3 +1,4 @@
+import { retired } from './lineup.mjs';
 import { appendFile, lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -118,7 +119,7 @@ async function sync(seen, added) {
       let item;
       try { item = cleanItem(record); }
       catch { console.warn('::warning::Ignored an invalid wallpaper entry.'); continue; }
-      if (seen.has(item.id)) continue;
+      if (retired(item.id) || seen.has(item.id)) continue;
       for (const kind of kinds) allowed.add(origin + '/api/art/' + item.id + '/' + kind + '.jpg');
       try {
         await savePair(page, item.id);
@@ -148,4 +149,5 @@ if (added.length) {
 }
 console.log('Stored pairs:', seen.size, 'New:', added.length);
 if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, 'changed=' + Boolean(added.length) + '\n');
+
 
