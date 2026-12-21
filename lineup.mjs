@@ -1,7 +1,7 @@
-// The 09:00 Beijing issue and its order are shared with the public daily digest.
+// Preserve the last published issue independently of the device clock.
 export const DAILY_COUNT = 20;
 export const start = '2026-12-19';
-export const issue = (ms = Date.now()) => new Date(Math.max(Date.parse(start), ms - 3600000)).toISOString().slice(0,10);
+export const issue = () => '2026-12-21';
 const libraryOnly = new Set(["dusk","sapphire","fox","rouge","nocturne","peony","onyx","whale","heart","muse","violin","ribbon","pearl","pochacco","iris","morning","haiqin","purin","yun","cinnamoroll","ink","shin","fengling","kuromi","crane","blade","sanrio","vinyl","gold","frost","spirit1","spirit2","cartoon1"]);
 const rank = ["eclipse","apex","pool","abyss","couture","noir","bloom","lily","shadow","zip","garnet","velvet","mirror","hourglass","inkfish","frame","censer","runway","encore","moth","mask","cameo","mare","wisteria","branch","glasswing","lantern","latte","silkroad","balcony","azure","hush","compass","plum","snowveil","cloud","swan","lace","cameofox","orbit"];
 const order = id => rank.includes(id) ? rank.indexOf(id) : rank.length;

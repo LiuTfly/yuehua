@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { DAILY_COUNT, issue, lineup, retired } from './lineup.mjs';
+import { DAILY_COUNT, start, issue, lineup, retired } from './lineup.mjs';
 
 const out = '_output';
 const budget = 950_000_000; // Leave room for the Pages artifact and file headers.
@@ -47,7 +47,7 @@ async function verify(path, format, width, height) {
     throw Error('Incorrect output dimensions or format for ' + path);
 }
 
-const { items } = JSON.parse(await readFile('web/gallery.json', 'utf8'));
+const items = JSON.parse(await readFile('web/gallery.json', 'utf8')).items.filter(e => e.day <= issue());
 if (!Array.isArray(items) || items.some(item => typeof item?.id !== 'string' ||
     !/^[a-z0-9-]{3,50}$/.test(item.id) || retired(item.id))) {
   throw Error('Invalid or reserved gallery id');
@@ -55,9 +55,8 @@ if (!Array.isArray(items) || items.some(item => typeof item?.id !== 'string' ||
 const known = new Set(items.map(item => item.id));
 if (known.size !== items.length) throw Error('Duplicate gallery id');
 const daily = {};
-const anchor = Date.parse(issue());
-for (let i = -1; i <= 45; i++) {
-  const date = issue(anchor + i * dayMs + 3600000);
+for (let t = Date.parse(start); t <= Date.parse(issue()); t += dayMs) {
+  const date = new Date(t).toISOString().slice(0,10);
   daily[date] = lineup(items, date).group.map(e => e.id);
   if (daily[date].length !== DAILY_COUNT || new Set(daily[date]).size !== DAILY_COUNT)
     throw Error('Incomplete daily selection for ' + date);
@@ -65,7 +64,10 @@ for (let i = -1; i <= 45; i++) {
 const queue = new Set([...featured, ...daily[issue()], ...items.slice(0,80).map(e => e.id)]);
 
 // Mirrors live in fresh build output, while the original local archive stays untouched.
-await cp('web', out, { recursive: true });
+await cp('web', out, { recursive: true, filter: path => {
+  const parts = path.split(/[\\/]/);
+  return parts[1] !== 'art' || !parts[2] || known.has(parts[2]);
+} });
 let used = await diskBytes(out);
 if (used >= budget) throw Error('The source archive itself has reached its Pages storage budget.');
 const direct = [];

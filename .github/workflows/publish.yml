@@ -1,14 +1,7 @@
 name: Publish wallpaper gallery
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '55 0 * * *'
-    - cron: '9,26,48 1 * * *'
-    - cron: '36 2 * * *'
-    - cron: '15 6 * * *'
 
 permissions: {}
 concurrency:
@@ -21,9 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
-    outputs:
-      publish: ${{ steps.decide.outputs.publish }}
+      contents: read
     steps:
       - uses: actions/checkout@v6
         with:
@@ -31,37 +22,16 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Install pinned renderer and browser client
-        run: npm install --no-save --package-lock=false --no-audit --no-fund --ignore-scripts --include=optional sharp@0.34.5 playwright-core@1.57.0
-      - name: Verify and stage new pairs
-        id: sync
-        run: node sync.mjs
-      - name: Decide whether a release is due
-        id: decide
-        env:
-          PUBLISH: ${{ steps.sync.outputs.changed == 'true' || github.event_name != 'schedule' || github.event.schedule == '55 0 * * *' }}
-        run: echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
-      - name: Render and verify site
-        if: steps.decide.outputs.publish == 'true'
+      - name: Install pinned renderer
+        run: npm install --no-save --package-lock=false --no-audit --no-fund --ignore-scripts --include=optional sharp@0.34.5
+      - name: Render the archived gallery
         run: node render.mjs
-      - name: Archive new pairs
-        if: steps.sync.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git add -- web/art web/gallery.json
-          if ! git diff --cached --quiet -- web/art web/gallery.json; then
-            git -c user.name="壁纸图库" -c user.email="site-publisher@localhost.invalid" commit -m "归档新增手机和电脑壁纸" -- web/art web/gallery.json
-            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
-          fi
       - uses: actions/upload-pages-artifact@v4
-        if: steps.decide.outputs.publish == 'true'
         with:
           path: _output
 
   deploy:
     needs: build
-    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
